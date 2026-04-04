@@ -22,6 +22,7 @@ import { ERRNO_MAP } from '../src/wasi-constants.ts';
 import { existsSync } from 'node:fs';
 import { writeFile, mkdir, rm, symlink } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 
@@ -210,6 +211,50 @@ async function createCommandDir(commands: string[]): Promise<string> {
 // -------------------------------------------------------------------------
 // Tests
 // -------------------------------------------------------------------------
+
+class MountedHostFs {
+  constructor(private readonly root: string) {}
+  private resolvePath(path: string): string {
+    return resolve(this.root, path);
+  }
+  prepareOpenSync(_path: string, _flags: number) {
+    return true;
+  }
+  async readFile(path: string) {
+    return new Uint8Array(readFileSync(this.resolvePath(path)));
+  }
+  async readTextFile(path: string) {
+    return readFileSync(this.resolvePath(path), 'utf8');
+  }
+  async readDir(_path: string) { return [] as string[]; }
+  async readDirWithTypes(_path: string) { return [] as Array<{ name: string; isDirectory: boolean }>; }
+  async writeFile(path: string, content: string | Uint8Array) { writeFile(path, content); }
+  async createDir(_path: string) {}
+  async mkdir(_path: string, _options?: { recursive?: boolean }) {}
+  async exists(path: string) {
+    try {
+      readFileSync(this.resolvePath(path));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  async stat(_path: string) { throw new Error('unused in test'); }
+  async removeFile(_path: string) {}
+  async removeDir(_path: string) {}
+  async rename(_oldPath: string, _newPath: string) {}
+  async realpath(path: string) { return this.resolvePath(path); }
+  async symlink(_target: string, _linkPath: string) {}
+  async readlink(_path: string) { throw new Error('unused in test'); }
+  async lstat(_path: string) { throw new Error('unused in test'); }
+  async link(_oldPath: string, _newPath: string) {}
+  async chmod(_path: string, _mode: number) { return; }
+  async chown(_path: string, _uid: number, _gid: number) { return; }
+  async utimes(_path: string, _atime: number, _mtime: number) { return; }
+  async truncate(_path: string, _length: number) { return; }
+  async pread(_path: string, _offset: number, _length: number) { throw new Error('unused in test'); }
+  async pwrite(_path: string, _offset: number, _data: Uint8Array) { return; }
+}
 
 describe('WasmVM RuntimeDriver', () => {
   // Guard: WASM binaries must be available in CI — prevents silent test skips
@@ -789,6 +834,33 @@ describe('WasmVM RuntimeDriver', () => {
         const result = await kernel.exec(`sh -c "exit ${i}"`);
         expect(result.exitCode).toBe(i);
       }
+    });
+
+    it('child subprocesses resolve relative paths inside the shell cwd', async () => {
+      const root = join(tmpdir(), `posix-relative-path-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+      const worktree = join(root, 'worktree');
+      const notePath = join(worktree, 'note.txt');
+      const writtenPath = join(worktree, 'written.txt');
+      await mkdir(worktree, { recursive: true });
+      await writeFile(notePath, 'hello from test\n');
+
+      kernel = createKernel({
+        filesystem: new SimpleVFS() as any,
+        cwd: worktree,
+        env: { PATH: '/bin:/usr/bin', PWD: worktree },
+      });
+      kernel.mountFs(resolve(worktree), new MountedHostFs(worktree) as any);
+      await kernel.mount(createWasmVmRuntime({ commandDirs: [COMMANDS_DIR] }));
+
+      const result = await kernel.exec(`bash -lc 'cd -- ${JSON.stringify(worktree)} && pwd && cat note.txt && printf "hi\\n" > written.txt && cat written.txt'`);
+
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).toContain(worktree);
+      expect(result.stdout).toContain('hello from test');
+      expect(result.stdout).toContain('hi');
+      expect(readFileSync(writtenPath, 'utf8')).toBe('hi\n');
+
+      await rm(root, { recursive: true, force: true });
     });
   });
 
