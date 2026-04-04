@@ -1318,12 +1318,17 @@ function createHostNetImports(getMemory: () => WebAssembly.Memory | null) {
 
 function createHostFsImports(getMemory: () => WebAssembly.Memory | null) {
   const decoder = new TextDecoder();
+  const resolveHostFsPath = (path: string): string => {
+    if (path.startsWith('/')) return normalize(path);
+    return normalize(`${init.cwd || '/'}${path.startsWith('/') ? '' : '/'}${path}`);
+  };
+
   return {
     /** Return POSIX mode (including type bits) for a path. 0 on error. */
     path_mode(pathPtr: number, pathLen: number, followSymlinks: number): number {
       const mem = getMemory();
       if (!mem) return 0;
-      const path = decoder.decode(new Uint8Array(mem.buffer, pathPtr, pathLen));
+      const path = resolveHostFsPath(decoder.decode(new Uint8Array(mem.buffer, pathPtr, pathLen)));
       const rpcName = followSymlinks ? 'vfsStat' : 'vfsLstat';
       const res = rpcCall(rpcName, { path });
       if (res.errno !== 0) return 0;
@@ -1343,7 +1348,7 @@ function createHostFsImports(getMemory: () => WebAssembly.Memory | null) {
     chmod(pathPtr: number, pathLen: number, mode: number): number {
       const mem = getMemory();
       if (!mem) return ERRNO_EINVAL;
-      const path = decoder.decode(new Uint8Array(mem.buffer, pathPtr, pathLen));
+      const path = resolveHostFsPath(decoder.decode(new Uint8Array(mem.buffer, pathPtr, pathLen)));
       const res = rpcCall('vfsChmod', { path, mode });
       return res.errno;
     },
@@ -1367,6 +1372,7 @@ async function main(): Promise<void> {
     processIO,
     args: [init.command, ...init.args],
     env: init.env,
+    cwd: init.cwd,
   });
 
   // Route stdin through kernel pipe when piped

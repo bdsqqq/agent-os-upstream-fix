@@ -196,6 +196,7 @@ export interface WasiOptions {
   env?: Record<string, string>;
   stdin?: Uint8Array | string | null;
   memory?: { buffer: ArrayBuffer } | null;
+  cwd?: string;
 }
 
 /** VFS inode as returned by WasiVFS.getInodeByIno(). */
@@ -245,6 +246,7 @@ export class WasiPolyfill {
   private _stdoutChunks: Uint8Array[];
   private _stderrChunks: Uint8Array[];
   private _preopens: Map<number, string>;
+  private _cwd: string;
 
   constructor(fdTable: WasiFDTable, vfs: WasiVFS, options: WasiOptions) {
     this.fdTable = fdTable;
@@ -275,22 +277,23 @@ export class WasiPolyfill {
     this._stderrChunks = [];
 
     // Pre-opened directories: fd -> path
+    this._cwd = normalizePath(options.cwd ?? '/');
     this._preopens = new Map();
     this._setupPreopens();
   }
 
   private _setupPreopens(): void {
     const fd = this.fdTable.open(
-      { type: 'preopen', path: '/' },
+      { type: 'preopen', path: this._cwd },
       {
         filetype: FILETYPE_DIRECTORY,
         rightsBase: RIGHTS_DIR_BASE,
         rightsInheriting: RIGHTS_DIR_INHERITING,
         fdflags: 0,
-        path: '/',
+        path: this._cwd,
       }
     );
-    this._preopens.set(fd, '/');
+    this._preopens.set(fd, this._cwd);
   }
 
   /**
