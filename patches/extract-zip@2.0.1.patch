@@ -1,0 +1,13 @@
+diff --git a/index.js b/index.js
+index 23384ea16bb848616886f356d8d69f94325535bf..419fbc85c415574b22a76c023c7bf607eeaa119d 100644
+--- a/index.js
++++ b/index.js
+@@ -127,7 +127,5 @@ class Extractor {
+     if (symlink) {
+-      const link = await getStream(readStream)
+-      debug('creating symlink', link, dest)
+-      await fs.symlink(link, dest)
++      throw new Error(`Symlink entry rejected while processing file ${entry.fileName}`)
+     } else {
+       await pipeline(readStream, createWriteStream(dest, { mode: procMode }))
+     }
