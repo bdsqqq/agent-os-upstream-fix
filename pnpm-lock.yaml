@@ -23,12 +23,18 @@ overrides:
   ws: 8.21.3
 
 patchedDependencies:
+  '@mariozechner/pi-coding-agent@0.60.0':
+    hash: 7867c016156721102ffaef48d1cae979db3250db2b3221e71acc318de1ffc708
+    path: patches/@mariozechner__pi-coding-agent@0.60.0.patch
   '@secure-exec/nodejs@0.2.1':
     hash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     path: patches/@secure-exec__nodejs@0.2.1.patch
   '@secure-exec/v8@0.2.1':
     hash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
     path: patches/@secure-exec__v8@0.2.1.patch
+  extract-zip@2.0.1:
+    hash: 5012d7500ed4abdfdab260d906056aa5568f76e0d565eefd243812ca14047a22
+    path: patches/extract-zip@2.0.1.patch
 
 importers:
 
@@ -196,7 +202,7 @@ importers:
         version: 1.6.0
       '@mariozechner/pi-coding-agent':
         specifier: ^0.60.0
-        version: 0.60.0(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.21.3)(zod@4.3.6)
+        version: 0.60.0(patch_hash=7867c016156721102ffaef48d1cae979db3250db2b3221e71acc318de1ffc708)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.21.3)(zod@4.3.6)
       '@rivet-dev/agent-os-claude':
         specifier: link:../../registry/agent/claude
         version: link:../../registry/agent/claude
@@ -513,7 +519,7 @@ importers:
         version: 0.60.0(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.21.3)(zod@4.3.6)
       '@mariozechner/pi-coding-agent':
         specifier: ^0.60.0
-        version: 0.60.0(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.21.3)(zod@4.3.6)
+        version: 0.60.0(patch_hash=7867c016156721102ffaef48d1cae979db3250db2b3221e71acc318de1ffc708)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.21.3)(zod@4.3.6)
       '@rivet-dev/agent-os-core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -529,7 +535,7 @@ importers:
     dependencies:
       '@mariozechner/pi-coding-agent':
         specifier: ^0.60.0
-        version: 0.60.0(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.21.3)(zod@4.3.6)
+        version: 0.60.0(patch_hash=7867c016156721102ffaef48d1cae979db3250db2b3221e71acc318de1ffc708)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.21.3)(zod@4.3.6)
       '@rivet-dev/agent-os-core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -5204,7 +5210,7 @@ snapshots:
       - ws
       - zod
 
-  '@mariozechner/pi-coding-agent@0.60.0(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.21.3)(zod@4.3.6)':
+  '@mariozechner/pi-coding-agent@0.60.0(patch_hash=7867c016156721102ffaef48d1cae979db3250db2b3221e71acc318de1ffc708)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.21.3)(zod@4.3.6)':
     dependencies:
       '@mariozechner/jiti': 2.6.5
       '@mariozechner/pi-agent-core': 0.60.0(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.21.3)(zod@4.3.6)
@@ -5214,7 +5220,7 @@ snapshots:
       chalk: 5.6.2
       cli-highlight: 2.1.11
       diff: 8.0.4
-      extract-zip: 2.0.1
+      extract-zip: 2.0.1(patch_hash=5012d7500ed4abdfdab260d906056aa5568f76e0d565eefd243812ca14047a22)
       file-type: 21.3.4
       glob: 13.0.6
       hosted-git-info: 9.0.3
@@ -6551,7 +6557,7 @@ snapshots:
 
   extend@3.0.2: {}
 
-  extract-zip@2.0.1:
+  extract-zip@2.0.1(patch_hash=5012d7500ed4abdfdab260d906056aa5568f76e0d565eefd243812ca14047a22):
     dependencies:
       debug: 4.4.3
       get-stream: 5.2.0

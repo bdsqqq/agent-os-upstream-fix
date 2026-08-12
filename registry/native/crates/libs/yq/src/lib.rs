@@ -337,8 +337,19 @@ fn xml_to_json(input: &str) -> Result<serde_json::Value, String> {
             }
             Ok(Event::Text(ref e)) => {
                 if let Some(entry) = stack.last_mut() {
-                    if let Ok(text) = e.unescape() {
+                    if let Ok(text) = e.decode() {
                         entry.text.push_str(&text);
+                    }
+                }
+            }
+            Ok(Event::GeneralRef(ref e)) => {
+                if let Some(entry) = stack.last_mut() {
+                    if let Ok(Some(ch)) = e.resolve_char_ref() {
+                        entry.text.push(ch);
+                    } else if let Ok(name) = e.decode() {
+                        if let Some(value) = quick_xml::escape::resolve_predefined_entity(&name) {
+                            entry.text.push_str(value);
+                        }
                     }
                 }
             }
