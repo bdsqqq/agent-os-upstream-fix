@@ -47,7 +47,7 @@
 		"@anthropic-ai/claude-agent-sdk": "^0.2.87",
 		"@anthropic-ai/claude-code": "^2.1.163",
 		"@copilotkit/llmock": "^1.6.0",
-		"@mariozechner/pi-coding-agent": "^0.73.1",
+		"@mariozechner/pi-coding-agent": "^0.60.0",
 		"@rivet-dev/agent-os-claude": "link:../../registry/agent/claude",
 		"@rivet-dev/agent-os-codex-agent": "link:../../registry/agent/codex",
 		"@rivet-dev/agent-os-opencode": "link:../../registry/agent/opencode",

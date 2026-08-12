@@ -29,5 +29,18 @@
 	},
 	"resolutions": {
 		"@rivet-dev/agent-os-core": "workspace:*"
+	},
+	"pnpm": {
+		"overrides": {
+			"basic-ftp": "5.3.1",
+			"brace-expansion": "5.0.9",
+			"fast-uri": "3.1.5",
+			"fast-xml-builder": "1.1.7",
+			"hono": "4.12.34",
+			"ip-address": "10.3.1",
+			"protobufjs": "7.6.5",
+			"undici": "7.29.0",
+			"ws": "8.21.3"
+		}
 	}
 }

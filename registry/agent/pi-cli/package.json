@@ -17,7 +17,7 @@
 	},
 	"dependencies": {
 		"@rivet-dev/agent-os-core": "workspace:*",
-		"@mariozechner/pi-coding-agent": "^0.73.1",
+		"@mariozechner/pi-coding-agent": "^0.60.0",
 		"pi-acp": "^0.0.23"
 	},
 	"devDependencies": {
